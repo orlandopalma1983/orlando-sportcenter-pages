@@ -37,15 +37,20 @@ async function savedAccess(mode,value){
     const request=indexedDB.open('sportcenter-access-v1',1);
     request.onupgradeneeded=()=>request.result.createObjectStore('access');
     request.onerror=()=>reject(Error('No se pudo acceder al almacenamiento del navegador'));
+    request.onblocked=()=>reject(Error('El almacenamiento del navegador está bloqueado'));
     request.onsuccess=()=>{
       const db=request.result,tx=db.transaction('access',mode==='get'?'readonly':'readwrite');
       const store=tx.objectStore('access');
       const op=mode==='get'?store.get('current'):mode==='put'?store.put(value,'current'):store.clear();
       let result;op.onsuccess=()=>{result=op.result};
       tx.oncomplete=()=>{db.close();resolve(result)};
-      tx.onerror=()=>{db.close();reject(Error('No se pudo guardar el acceso'))};
+      tx.onabort=()=>{db.close();reject(Error('No se pudo completar la operación de acceso'))};
     };
   });
+}
+function askForPersistentStorage(){
+  // Storage persistence is optional. IndexedDB still works when the browser declines.
+  try{void navigator.storage?.persist?.().catch(()=>{})}catch{}
 }
 async function derive(secret){
   const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveKey']);
@@ -146,9 +151,11 @@ unlock.addEventListener('click',async()=>{
     if(remember.checked){
       try{
         await savedAccess('put',{salt:envelope.salt,key});
-        status.textContent='Acceso recordado en este navegador. Puedes abrir este enlace sin cargar archivos.';
+        askForPersistentStorage();
+        status.textContent='Acceso recordado en este navegador. Usa el mismo navegador al volver.';
       }catch{
-        status.textContent='Dashboard abierto. Este navegador no pudo recordar el acceso; pedirá la contraseña la próxima vez.';
+        openPanel.hidden=false;
+        status.textContent='Dashboard abierto. Este navegador bloqueó el guardado. Usa tu navegador habitual con una pestaña normal para recordar el acceso.';
       }
     }
   }catch{status.textContent='El navegador no pudo verificar el acceso. Pulsa Actualizar o avisa a soporte.'}
@@ -165,15 +172,22 @@ document.querySelector('#refresh-dashboard').addEventListener('click',()=>locati
     if(!crypto.subtle)throw Error('Se necesita HTTPS');
     envelope=await fetchEnvelope('sealed.json');
     unlock.disabled=false;
-    try{
-      const saved=await savedAccess('get');
-      if(saved&&saved.salt===envelope.salt){
-        const plain=await decryptPublication(saved.key);
-        try{show(plain,saved.key)}catch{renderFailure()}
-        return;
+    let hint='Introduce tu contraseña una vez y deja marcado «Recordar acceso».';
+    let saved;
+    try{saved=await savedAccess('get')}
+    catch{hint='El almacenamiento está bloqueado. Abre el enlace en tu navegador habitual para recordar el acceso.'}
+    if(saved){
+      if(saved.salt===envelope.salt){
+        try{
+          const plain=await decryptPublication(saved.key);
+          try{show(plain,saved.key)}catch{renderFailure()}
+          return;
+        }catch{hint='El acceso guardado no pudo abrir esta publicación. Introduce tu contraseña vigente.'}
+      }else{
+        hint='El acceso guardado corresponde a una clave anterior. Introduce tu contraseña vigente.';
       }
-    }catch{}
-    openPanel.hidden=false;inputPanel.hidden=false;status.textContent='Abre tu dashboard una vez para recordar el acceso en este navegador.';
+    }
+    openPanel.hidden=false;inputPanel.hidden=false;status.textContent=hint;
   }catch(error){
     openPanel.hidden=false;
     inputPanel.hidden=true;
