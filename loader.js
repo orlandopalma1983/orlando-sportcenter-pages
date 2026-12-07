@@ -115,6 +115,33 @@ function configureHistory(manifest,key){
   }
   if(groups.size)anchor.after(panel);
 }
+function focusLinkedSection(){
+  const params=new URLSearchParams(location.search);
+  const event=params.get('evento');
+  const cut=params.get('corte');
+  if(event||cut){
+    if(!/^NFL-\d{4}-W\d{1,2}-\d+$/.test(event||'')||! /^(PREVIA|FIN_Q[1-4]|FINAL)$/.test(cut||''))return;
+    const card=[...document.querySelectorAll('[data-event-id][data-game-cut]')].find(
+      node=>node.dataset.eventId===event&&node.dataset.gameCut===cut
+    );
+    if(!card){
+      const notice=document.createElement('p');
+      notice.className='notice';
+      notice.textContent='Este corte específico no está en la vista actual. Puedes abrir el historial Fantasy.';
+      document.querySelector('main').prepend(notice);
+      notice.scrollIntoView({block:'start'});
+      return;
+    }
+    const spoiler=card.closest('.spoiler.locked');
+    if(spoiler)spoiler.querySelector('.reveal')?.click();
+    card.id='corte-del-enlace';
+    card.scrollIntoView({block:'start'});
+    return;
+  }
+  if(!location.hash)return;
+  const section=document.getElementById(location.hash.slice(1));
+  if(section?.closest('main'))section.scrollIntoView({block:'start'});
+}
 function show(plain,key){
   const data=JSON.parse(new TextDecoder().decode(plain));validate(data);
   const {historial_cifrado:history,...snapshot}=data;
@@ -125,6 +152,7 @@ function show(plain,key){
   document.querySelector('.live-dot').hidden=true;
   inputPanel.hidden=true;openPanel.hidden=true;lock.hidden=true;password.value='';
   status.textContent='Dashboard actualizado. Las próximas publicaciones aparecerán al abrir este enlace.';
+  requestAnimationFrame(focusLinkedSection);
 }
 function renderFailure(){
   openPanel.hidden=false;

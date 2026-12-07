@@ -89,3 +89,4 @@ footer{max-width:1240px;margin:auto;border-top:1px solid var(--line);padding:22p
 
 /* Long waiver summaries remain within their review cards. */
 #weekly-review>.weekly-review-card{min-width:0;overflow-wrap:anywhere}
+#corte-del-enlace{scroll-margin-top:65px}
