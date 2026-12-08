@@ -178,7 +178,7 @@ document.querySelector('#standings-list').innerHTML=D.posiciones.map(t=>{const c
 document.querySelectorAll('.standings h3').forEach((h,i)=>{const q=D.clasificacion_fantasy?.[i];if(!q)return;h.insertAdjacentHTML('afterend',`<section class="rule-note qualification-note" aria-label="Clasificación ${esc(q.codigo)}"><h4>Clasificación · ${esc(q.corte)}</h4><p><strong>${esc(q.estado)}</strong></p><p><b>Reglas:</b> ${q.reglas.map(esc).join(' ')}</p><p><b>Foco:</b> ${esc(q.foco)}</p><p>${esc(q.comparacion)}</p>${q.cupos.length?`<details><summary>Los seis cupos si cerrara hoy</summary><ol>${q.cupos.map(r=>`<li>#${r.semilla} · ${esc(r.equipo)} · ${esc(r.via)} · ${esc(r.record)} · ${num(r.puntos)} puntos</li>`).join('')}</ol></details>`:''}<p><small>${esc(q.advertencia)}</small></p><a href="${esc(q.fuente)}" target="_blank" rel="noopener noreferrer">Reglamento oficial DataForce</a></section>`)});
 
 // Every saved H2H at the same reviewed cut; this section does not alter lineups.
-const currentDuels=D.duelos_semana10||D.duelos_semana9||D.duelos_semana8;
+const currentDuels=D['duelos_semana'+D.meta.semana_resultados] || D.duelos_semana10 || D.duelos_semana9 || D.duelos_semana8;
 if(currentDuels)document.querySelectorAll('#standings-list .standings').forEach((article,i)=>{
  const league=currentDuels.find(l=>l.codigo===D.posiciones[i].codigo);
  if(!league)return;
@@ -310,7 +310,14 @@ if(D.rosters_actuales_semana11){
  document.querySelector('#fantasy-live-cuts').closest('.fantasy-cut-wrap').querySelector('button').dataset.show='👁 Ver partidos y cortes revisados';
  document.querySelector('#lineup-comparisons').insertAdjacentHTML('afterend',`<details id="s11-all-duels"><summary>Los 24 duelos oficiales · Semana 11</summary>${D.duelos_semana11.map(t=>`<article><h3>${esc(t.codigo)}</h3><ul>${t.partidos.map(p=>`<li>${esc(p.equipo_a)} vs. ${esc(p.equipo_b)} · ${num(p.puntos_a)}–${num(p.puntos_b)}</li>`).join('')}</ul></article>`).join('')}</details>`);
 }
-if(D.probabilidades_clasificacion){
+if(D.meta.tablas_actualizadas_en){
+ const panel=document.querySelector('#probabilidades');
+ panel.querySelector('.eyebrow').textContent='FANTASY · CIERRE DE TEMPORADA REGULAR';
+ panel.querySelector('h2').textContent='Clasificación y próximas semanas';
+ document.querySelector('#probability-note').textContent='S14 es la última fecha regular de COPPER 220, BRONZE 178 y COPPER 142. En SILVER 142, el Toilet Bowl va de S14 a S17. S18 queda fuera de Fantasy.';
+ document.querySelector('#probability-list').innerHTML=D.clasificacion_fantasy.map(l=>`<article class="standings"><h3>${esc(l.codigo)}</h3><p><strong>${esc(l.estado)}</strong></p><p>${esc(l.foco)}</p><p>${esc(l.comparacion)}</p><a href="${esc(l.fuente)}" target="_blank" rel="noopener noreferrer">Reglamento oficial DataForce</a></article>`).join('');
+ document.querySelector('#tablas .notice').textContent='COPPER 220, BRONZE 178 y COPPER 142 al cierre de S13. SILVER 142 muestra su fase regular cerrada en S12.';
+}else if(D.probabilidades_clasificacion){
  const P=D.probabilidades_clasificacion;
  document.querySelector('#probability-note').textContent=P.nota;
  document.querySelector('#probability-list').innerHTML=P.ligas.map(l=>`<article class="standings probability-card"><h3>${esc(l.codigo)} · ${esc(l.probabilidad_label)}</h3><p><strong>Supuesto: ganas tu duelo S11 ante ${esc(l.rival)}.</strong></p><p>${esc(l.situacion)}</p><h4>Resultados que te favorecen</h4><ul>${l.ayudas.map(z=>`<li>${esc(z)}</li>`).join('')}</ul><p>${esc(l.objetivo)}</p><details><summary>Método y sensibilidad del modelo</summary><p>${esc(P.metodo)}</p><p>Variantes: ${num(l.rango[0])}%–${num(l.rango[1])}%. Sensibilidad del modelo; no es intervalo de confianza.</p></details><a href="https://www.dataforceff.com/fantasy-football-rules" target="_blank" rel="noopener noreferrer">Reglas DataForce</a></article>`).join('');
