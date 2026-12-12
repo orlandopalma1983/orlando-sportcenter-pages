@@ -109,6 +109,9 @@ document.querySelector('#future-summary').innerHTML=[
  ['Ganancia neta potencial',D.resumen_largo_plazo.ganancia_neta_potencial_centavos]
 ].map(([label,value])=>`<article class="future-metric"><span>${label}</span><strong>${money(value)}</strong></article>`).join('');
 document.querySelector('#future-summary').insertAdjacentHTML('afterend',D.resumen_largo_plazo.retornos_pendientes?`<p class="notice"><strong>Survivor incluido en la inversión:</strong> su premio bruto se muestra convertido a CLP de forma referencial; el retorno neto y la ganancia total aún no lo incluyen porque falta la comisión real de PayPal.</p>`:'');
+if (D.resumen_largo_plazo.nota_exclusividad) {
+ document.querySelector('#future-summary').insertAdjacentHTML('afterend', `<p class="notice">${esc(D.resumen_largo_plazo.nota_exclusividad)}</p>`);
+}
 if(D.largo_plazo_corte){const futureNotice=document.querySelector('#largo-plazo .future-notice');futureNotice.id='future-cut-label';futureNotice.innerHTML=`<strong>${esc(D.largo_plazo_corte.label)}</strong><br>Verificado: ${esc(D.largo_plazo_corte.verificado_en)}<br>${esc(D.largo_plazo_corte.survivor)}`;}
 
 document.querySelector('#future-list').innerHTML=D.apuestas_largo_plazo.map(c=>{
