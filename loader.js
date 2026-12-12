@@ -122,9 +122,9 @@ function focusLinkedSection(){
   if(event||cut){
     const nfl=/^NFL-\d{4}-W\d{1,2}-\d+$/.test(event||'') &&
       /^(PREVIA|FIN_Q[1-4]|FINAL)$/.test(cut||'');
-    const serieA=/^ITA-\d{4}-\d{2}-\d{2}-[A-Z]{3}-[A-Z]{3}$/.test(event||'') &&
+    const futbol=/^(?:ITA|ESP)-\d{4}-\d{2}-\d{2}-[A-Z]{3}-[A-Z]{3}$/.test(event||'') &&
       /^(?:DESCANSO|MINUTO_(?:[1-9]\d?|1[01]\d|120))$/.test(cut||'');
-    if(!nfl&&!serieA)return;
+    if(!nfl&&!futbol)return;
     const card=[...document.querySelectorAll('[data-event-id][data-game-cut]')].find(
       node=>node.dataset.eventId===event&&node.dataset.gameCut===cut
     );
