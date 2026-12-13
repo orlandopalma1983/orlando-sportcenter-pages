@@ -123,7 +123,7 @@ function focusLinkedSection(){
     const nfl=/^NFL-\d{4}-W\d{1,2}-\d+$/.test(event||'') &&
       /^(PREVIA|FIN_Q[1-4]|FINAL)$/.test(cut||'');
     const futbol=/^(?:ITA|ESP|ARG)-\d{4}-\d{2}-\d{2}-[A-Z]{3}-[A-Z]{3}$/.test(event||'') &&
-      /^(?:DESCANSO|MINUTO_(?:[1-9]\d?|1[01]\d|120))$/.test(cut||'');
+      /^(?:FINAL|DESCANSO|MINUTO_(?:[1-9]\d?|1[01]\d|120))$/.test(cut||'');
     if(!nfl&&!futbol)return;
     const card=[...document.querySelectorAll('[data-event-id][data-game-cut]')].find(
       node=>node.dataset.eventId===event&&node.dataset.gameCut===cut
@@ -167,6 +167,11 @@ function show(plain,key){
     }
   }
   window.renderSportCenter(escapePayload(snapshot));
+  if (eventId && cutId && Object.hasOwn(snapshot.futbol_cerrados_vista || {}, eventId)) {
+    const closed = snapshot.futbol_cerrados_vista[eventId];
+    const saved = cutId === 'FINAL' ? closed : Object.hasOwn(closed.cortes_futbol_guardados || {}, cutId) ? closed.cortes_futbol_guardados[cutId] : null;
+    if (saved) window.renderSportCenterLinkedFootball(escapePayload({...closed, corte:saved.corte, apuestas:saved.apuestas}));
+  }
   configureHistory(history,key);
   document.querySelector('main').hidden=false;document.querySelector('nav.tabs').hidden=false;
   document.querySelector('#data-cut').textContent='Actualizado · '+data.meta.generado_label;
