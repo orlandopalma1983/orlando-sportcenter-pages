@@ -149,6 +149,23 @@ function focusLinkedSection(){
 function show(plain,key){
   const data=JSON.parse(new TextDecoder().decode(plain));validate(data);
   const {historial_cifrado:history,...snapshot}=data;
+  const request = new URLSearchParams(location.search);
+  const eventId = request.get('evento');
+  const cutId = request.get('corte');
+  for (const entry of snapshot.cronologia || []) {
+    if (entry.id !== eventId || !cutId || !Object.hasOwn(entry.cortes_futbol_guardados || {}, cutId)) continue;
+    const savedCut = entry.cortes_futbol_guardados[cutId];
+    entry.corte = savedCut.corte;
+    entry.apuestas = savedCut.apuestas;
+    for (const matchCoupon of entry.apuestas) {
+      const currentCoupon = snapshot.cupones.find(coupon => coupon.codigo === matchCoupon.codigo);
+      if (!currentCoupon) continue;
+      for (const leg of currentCoupon.piernas) {
+        const savedLeg = matchCoupon.piernas.find(candidate => candidate.id === leg.id);
+        if (savedLeg) leg.corte = savedLeg.corte;
+      }
+    }
+  }
   window.renderSportCenter(escapePayload(snapshot));
   configureHistory(history,key);
   document.querySelector('main').hidden=false;document.querySelector('nav.tabs').hidden=false;
