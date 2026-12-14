@@ -125,9 +125,11 @@ function focusLinkedSection(){
     const futbol=/^(?:ITA|ESP|ARG|CHI)-\d{4}-\d{2}-\d{2}-[A-Z]{3}-[A-Z]{3}$/.test(event||'') &&
       /^(?:FINAL|DESCANSO|MINUTO_(?:[1-9]\d?|1[01]\d|120))$/.test(cut||'');
     if(!nfl&&!futbol)return;
-    const card=[...document.querySelectorAll('[data-event-id][data-game-cut]')].find(
+    const matches=[...document.querySelectorAll('[data-event-id][data-game-cut]')].filter(
       node=>node.dataset.eventId===event&&node.dataset.gameCut===cut
     );
+    const section=document.getElementById(location.hash.slice(1));
+    const card=matches.find(node=>section?.contains(node))||matches[0];
     if(!card){
       const notice=document.createElement('p');
       notice.className='notice';
@@ -135,6 +137,9 @@ function focusLinkedSection(){
       document.querySelector('main').prepend(notice);
       notice.scrollIntoView({block:'start'});
       return;
+    }
+    for(let details=card.closest('details');details;details=details.parentElement.closest('details')){
+      details.open=true;
     }
     const spoiler=card.closest('.spoiler.locked');
     if(spoiler)spoiler.querySelector('.reveal')?.click();
