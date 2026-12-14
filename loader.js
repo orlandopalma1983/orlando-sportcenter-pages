@@ -119,6 +119,11 @@ function focusLinkedSection(){
   const params=new URLSearchParams(location.search);
   const event=params.get('evento');
   const cut=params.get('corte');
+  const section=document.getElementById(location.hash.slice(1));
+  if(section?.closest('main')&&!['cronologia','fantasy'].includes(section.id)){
+    section.scrollIntoView({block:'start'});
+    return;
+  }
   if(event||cut){
     const nfl=/^NFL-\d{4}-W\d{1,2}-\d+$/.test(event||'') &&
       /^(PREVIA|FIN_Q[1-4]|FINAL)$/.test(cut||'');
@@ -128,7 +133,6 @@ function focusLinkedSection(){
     const matches=[...document.querySelectorAll('[data-event-id][data-game-cut]')].filter(
       node=>node.dataset.eventId===event&&node.dataset.gameCut===cut
     );
-    const section=document.getElementById(location.hash.slice(1));
     const card=matches.find(node=>section?.contains(node))||matches[0];
     if(!card){
       const notice=document.createElement('p');
@@ -143,14 +147,17 @@ function focusLinkedSection(){
     }
     const spoiler=card.closest('.spoiler.locked');
     if(spoiler)spoiler.querySelector('.reveal')?.click();
+    document.getElementById('corte-del-enlace')?.removeAttribute('id');
     card.id='corte-del-enlace';
     card.scrollIntoView({block:'start'});
     return;
   }
   if(!location.hash)return;
-  const section=document.getElementById(location.hash.slice(1));
   if(section?.closest('main'))section.scrollIntoView({block:'start'});
 }
+window.addEventListener('hashchange',()=>{
+  if(!document.querySelector('main').hidden)requestAnimationFrame(focusLinkedSection);
+});
 function show(plain,key){
   const data=JSON.parse(new TextDecoder().decode(plain));validate(data);
   const {historial_cifrado:history,...snapshot}=data;
