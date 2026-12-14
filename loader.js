@@ -127,7 +127,7 @@ function focusLinkedSection(){
   if(event||cut){
     const nfl=/^NFL-\d{4}-W\d{1,2}-\d+$/.test(event||'') &&
       /^(PREVIA|FIN_Q[1-4]|FINAL)$/.test(cut||'');
-    const futbol=/^(?:ITA|ESP|ARG|CHI)-\d{4}-\d{2}-\d{2}-[A-Z]{3}-[A-Z]{3}$/.test(event||'') &&
+    const futbol=/^(?:ITA|ESP|ARG|CHI|EPL)-\d{4}-\d{2}-\d{2}-[A-Z]{3}-[A-Z]{3}$/.test(event||'') &&
       /^(?:FINAL|DESCANSO|MINUTO_(?:[1-9]\d?|1[01]\d|120))$/.test(cut||'');
     if(!nfl&&!futbol)return;
     const matches=[...document.querySelectorAll('[data-event-id][data-game-cut]')].filter(
