@@ -257,19 +257,6 @@ document.querySelector('#timeline').innerHTML=cronologiaOrdenada.length?cronolog
 const linkedFootballCard=c=>`<article class="fantasy-cut-card" data-event-id="${esc(c.id)}" data-game-cut="${esc(c.corte.corte)}"><h3>${sportIcon(c.deporte)} ${esc(c.evento)}</h3>${gameCut(c.corte)}<div class="timeline-columns bets-only">${timelineBets(c)}</div></article>`;
 window.renderSportCenterLinkedFootball=c=>document.querySelector('#cronologia').insertAdjacentHTML('afterbegin',linkedFootballCard(c));
 const renderHistoryCard=c=>c.cortes_futbol_guardados?linkedFootballCard(c):`<article class="fantasy-cut-card" data-event-id="${esc(c.id)}" data-game-cut="${esc(c.corte_fantasy?.corte??c.corte?.corte??'')}"><h3>${sportIcon(c.deporte)} ${esc(c.evento)}</h3>${gameCut(c.corte)}${c.corte_fantasy?matchCutTotals(c.corte_fantasy):''}${D.cronologia.some(e=>e.id===c.id&&(e.corte_fantasy?.corte??e.corte?.corte)===(c.corte_fantasy?.corte??c.corte?.corte))?'':pregameLeagues(c)}<div class="timeline-columns">${c.corte_fantasy?.cupones_corte?timelineBets({...c,apuestas:c.corte_fantasy.cupones_corte}):''}${fantasyMatchPlayers(c)}</div></article>`;
-const reviewedWeek=D.meta.semana_alineaciones;
-const reviewedGames=new Map();
-for(const card of D.fantasy_cortes){
-  if(card.deporte==='NFL'&&Number(card.corte_fantasy?.semana)===Number(reviewedWeek)&&card.corte_fantasy.corte==='FINAL'){
-    reviewedGames.set(card.id,card);
-  }
-}
-if(reviewedGames.size){
-  const reviewed=[...reviewedGames.values()].sort((left,right)=>String(right.fecha_iso).localeCompare(String(left.fecha_iso)));
-  document.querySelector('#timeline').insertAdjacentHTML('afterend',
-    `<details class="timeline-block"><summary>Partidos NFL revisados (${reviewed.length})</summary><div class="fantasy-cut-grid">${reviewed.map(renderHistoryCard).join('')}</div></details>`
-  );
-}
 window.renderSportCenterHistory=(container,fields)=>{
   container.replaceChildren();
   const visible=activeFantasyView(fields);
