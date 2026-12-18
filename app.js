@@ -253,7 +253,47 @@ const fantasyMatchSummary=c=>{
   ).join('');
 };
 const fantasyMatchPlayers=c=>fantasyMatchSummary(c)||`<section class="timeline-block own"><h4>🟢 TÚ · FANTASY</h4>${c.fantasy_propios.length?`<ul class="timeline-players">${c.fantasy_propios.map(timelinePlayer).join('')}</ul>`:'<p class="timeline-empty">Sin titulares propios</p>'}</section><section class="timeline-block rival"><h4>🔴 RIVAL · FANTASY</h4>${c.fantasy_rivales.length?`<ul class="timeline-players">${c.fantasy_rivales.map(timelinePlayer).join('')}</ul>`:'<p class="timeline-empty">Sin titulares rivales</p>'}</section>`;
-document.querySelector('#timeline').innerHTML=cronologiaOrdenada.length?cronologiaOrdenada.map((entry,i)=>{const frozen=entry.corte_fantasy?.cupones_corte;const c=frozen?{...entry,apuestas:frozen}:entry;return `<article class="timeline-card" data-event-id="${esc(c.id)}" data-game-cut="${esc(c.corte_fantasy?.corte??c.corte?.corte??'')}"><div class="game-row"><div><div class="timeline-order">${i+1} · ${esc(c.deporte)}</div><h3>${sportIcon(c.deporte)} ${esc(c.evento)}</h3><div class="game-meta">${esc(c.fecha_label)} · hora de Chile</div></div><div class="timeline-counts">${c.polla_futbol?`<span>Polla</span>`:''}${c.seguimiento_cfp ? '<span>1 cupón de largo plazo</span>' : `<span>${c.apuestas.length} ${c.apuestas.length===1?'cupón':'cupones'}</span>`}${c.mostrar_fantasy?`<span>${c.fantasy_propios.length} tuyos</span><span>${c.fantasy_rivales.length} rivales</span>`:''}</div></div>${gameCut(c.corte)}${c.corte_fantasy?matchCutTotals(c.corte_fantasy):''}${pregameLeagues(c)}<div class="timeline-columns${c.mostrar_fantasy?'':' bets-only'}">${poolMatch(c.polla_futbol)}${c.seguimiento_cfp ? '' : timelineBets(c)}${c.mostrar_fantasy?`${fantasyMatchPlayers(c)}`:''}</div>${longTermGuide(c)}</article>`;}).join(''):'<div class="notice"><strong>Todo al día:</strong> no hay partidos pendientes de revisión.</div>';
+const summaryTeamDot={
+  ARI:'🔴',ATL:'🔴',BAL:'🟣',BUF:'🔵',CAR:'🔵',CHI:'🟠',CIN:'🟠',CLE:'🟠',
+  DAL:'🔵',DEN:'🟠',DET:'🔵',GB:'🟢',HOU:'🔵',IND:'🔵',JAX:'🟢',KC:'🔴',
+  LAC:'🔵',LAR:'🔵',LV:'⚫',MIA:'🟢',MIN:'🟣',NE:'🔵',NO:'⚫',NYG:'🔵',
+  NYJ:'🟢',PHI:'🟢',PIT:'🟡',SEA:'🔵',SF:'🔴',TB:'🔴',TEN:'🔵',WSH:'🔴'
+};
+const timelineFantasySummary=c=>{
+  const local=c.local_codigo||c.corte?.local;
+  const visitor=c.visitante_codigo||c.corte?.visitante;
+  const teams=[...new Set([local,visitor].filter(Boolean))];
+  const leagues=c.corte_fantasy?.ligas;
+  const sideRows=(side,fallback)=>{
+    const players=new Map();
+    const rows=Array.isArray(leagues)&&leagues.length
+      ? leagues.filter(l=>side==='propio'||!l.all_play).flatMap(l=>
+        (l[side]?.jugadores||[]).map(player=>({player,league:l.codigo})))
+      : fallback.map(player=>({player,league:player.liga_codigo}));
+    for(const {player,league} of rows){
+      const team=player.equipo_nfl;
+      if(!teams.includes(team))continue;
+      const key=team+'|'+(player.player_id||player.espn_id||player.nombre);
+      if(!players.has(key))players.set(key,{player,leagues:new Set(),actual:new Set(),projected:new Set()});
+      const record=players.get(key);
+      if(league)record.leagues.add(league);
+      const actual=player.puntos_actuales??(c.corte_fantasy?.corte==='PREVIA'||c.corte?.corte==='PREVIA'?0:null);
+      if(actual!=null)record.actual.add(Number(actual));
+      if(player.puntos_proyectados!=null)record.projected.add(Number(player.puntos_proyectados));
+    }
+    const values=(numbers,empty)=>[...numbers].sort((a,b)=>a-b).map(num).join(' / ')||empty;
+    return teams.flatMap(team=>[...players.values()].filter(({player})=>player.equipo_nfl===team).map(record=>{
+      const p=record.player;
+      const identity=[p.posicion,team,p.dorsal!=null?'#'+p.dorsal:null].filter(Boolean).map(esc).join(' ');
+      const leagues=[...record.leagues].map(esc).join(', ');
+      return `<li>${summaryTeamDot[team]||'⚪'} <b>${esc(p.nombre)}</b> · ${identity}: ${values(record.actual,'—')} (${values(record.projected,'pendiente')})${leagues?' ('+leagues+')':''}</li>`;
+    })).join('');
+  };
+  const side=(title,rows)=>`<section><h5>${title}</h5>${rows?'<ul class="timeline-players">'+rows+'</ul>':'<p class="timeline-empty">Sin titulares en este partido.</p>'}</section>`;
+  const matchup=teams.map(team=>(summaryTeamDot[team]||'⚪')+' '+esc((team===local?c.local:c.visitante)||team)).join(' / ');
+  return `<div class="timeline-columns bets-only"><section class="timeline-block timeline-fantasy-summary"><h4>Resumen · ${matchup}</h4>${side('Míos',sideRows('propio',c.fantasy_propios||[]))}${side('Rivales',sideRows('rival',c.fantasy_rivales||[]))}</section></div>`;
+};
+document.querySelector('#timeline').innerHTML=cronologiaOrdenada.length?cronologiaOrdenada.map((entry,i)=>{const frozen=entry.corte_fantasy?.cupones_corte;const c=frozen?{...entry,apuestas:frozen}:entry;return `<article class="timeline-card" data-event-id="${esc(c.id)}" data-game-cut="${esc(c.corte_fantasy?.corte??c.corte?.corte??'')}"><div class="game-row"><div><div class="timeline-order">${i+1} · ${esc(c.deporte)}</div><h3>${sportIcon(c.deporte)} ${esc(c.evento)}</h3><div class="game-meta">${esc(c.fecha_label)} · hora de Chile</div></div><div class="timeline-counts">${c.polla_futbol?`<span>Polla</span>`:''}${c.seguimiento_cfp ? '<span>1 cupón de largo plazo</span>' : `<span>${c.apuestas.length} ${c.apuestas.length===1?'cupón':'cupones'}</span>`}${c.mostrar_fantasy?`<span>${c.fantasy_propios.length} tuyos</span><span>${c.fantasy_rivales.length} rivales</span>`:''}</div></div>${gameCut(c.corte)}${c.corte_fantasy?matchCutTotals(c.corte_fantasy):''}${pregameLeagues(c)}<div class="timeline-columns bets-only">${poolMatch(c.polla_futbol)}${c.seguimiento_cfp ? '' : timelineBets(c)}</div>${longTermGuide(c)}${c.mostrar_fantasy?timelineFantasySummary(c):''}</article>`;}).join(''):'<div class="notice"><strong>Todo al día:</strong> no hay partidos pendientes de revisión.</div>';
 
 const linkedFootballCard=c=>`<article class="fantasy-cut-card" data-event-id="${esc(c.id)}" data-game-cut="${esc(c.corte.corte)}"><h3>${sportIcon(c.deporte)} ${esc(c.evento)}</h3>${gameCut(c.corte)}<div class="timeline-columns bets-only">${timelineBets(c)}</div></article>`;
 window.renderSportCenterLinkedFootball=c=>document.querySelector('#cronologia').insertAdjacentHTML('afterbegin',linkedFootballCard(c));
