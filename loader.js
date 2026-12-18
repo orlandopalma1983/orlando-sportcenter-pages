@@ -184,6 +184,14 @@ function show(plain,key){
     const saved = cutId === 'FINAL' ? closed : Object.hasOwn(closed.cortes_futbol_guardados || {}, cutId) ? closed.cortes_futbol_guardados[cutId] : null;
     if (saved) window.renderSportCenterLinkedFootball(escapePayload({...closed, corte:saved.corte, apuestas:saved.apuestas}));
   }
+  if (location.hash === '#cronologia' && eventId && cutId === 'FINAL') {
+    const closedNfl = (snapshot.fantasy_cortes || []).find(
+      entry => entry.deporte === 'NFL' && entry.id === eventId && entry.corte_fantasy?.corte === 'FINAL'
+    );
+    if (closedNfl && !(snapshot.cronologia || []).some(entry => entry.id === eventId)) {
+      window.renderSportCenterLinkedNfl(escapePayload(closedNfl));
+    }
+  }
   configureHistory(history,key);
   document.querySelector('main').hidden=false;document.querySelector('nav.tabs').hidden=false;
   document.querySelector('#data-cut').textContent='Actualizado · '+data.meta.generado_label;

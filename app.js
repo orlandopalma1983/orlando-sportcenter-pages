@@ -298,6 +298,11 @@ document.querySelector('#timeline').innerHTML=cronologiaOrdenada.length?cronolog
 const linkedFootballCard=c=>`<article class="fantasy-cut-card" data-event-id="${esc(c.id)}" data-game-cut="${esc(c.corte.corte)}"><h3>${sportIcon(c.deporte)} ${esc(c.evento)}</h3>${gameCut(c.corte)}<div class="timeline-columns bets-only">${timelineBets(c)}</div></article>`;
 window.renderSportCenterLinkedFootball=c=>document.querySelector('#cronologia').insertAdjacentHTML('afterbegin',linkedFootballCard(c));
 const renderHistoryCard=c=>c.cortes_futbol_guardados?linkedFootballCard(c):`<article class="fantasy-cut-card" data-event-id="${esc(c.id)}" data-game-cut="${esc(c.corte_fantasy?.corte??c.corte?.corte??'')}"><h3>${sportIcon(c.deporte)} ${esc(c.evento)}</h3>${gameCut(c.corte)}${c.corte_fantasy?matchCutTotals(c.corte_fantasy):''}${D.cronologia.some(e=>e.id===c.id&&(e.corte_fantasy?.corte??e.corte?.corte)===(c.corte_fantasy?.corte??c.corte?.corte))?'':pregameLeagues(c)}<div class="timeline-columns">${c.corte_fantasy?.cupones_corte?timelineBets({...c,apuestas:c.corte_fantasy.cupones_corte}):''}${fantasyMatchPlayers(c)}</div></article>`;
+window.renderSportCenterLinkedNfl=cut=>{
+  const chronology=document.querySelector('#cronologia');
+  chronology.insertAdjacentHTML('afterbegin',renderHistoryCard(cut));
+  chronology.firstElementChild.insertAdjacentHTML('beforeend',timelineFantasySummary(cut));
+};
 window.renderSportCenterHistory=(container,fields)=>{
   container.replaceChildren();
   const visible=activeFantasyView(fields);
