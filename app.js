@@ -186,6 +186,19 @@ if(currentDuels)document.querySelectorAll('#standings-list .standings').forEach(
  article.querySelector('h3').insertAdjacentHTML('afterend',`<section class="rule-note all-matchups"><h4>${league.codigo==='SILVER 142'?'Contender Bowl':'Los seis duelos'} · Semana ${league.semana} al corte</h4><p>Entre paréntesis: titulares que faltan por jugar.</p><ul>${league.partidos.map(p=>`<li class="weekly-duel"><strong>${esc(p.equipo_a)} ${num(p.puntos_a)} (${p.por_jugar_a}) — ${num(p.puntos_b)} (${p.por_jugar_b}) ${esc(p.equipo_b)}</strong></li>`).join('')}</ul></section>`);
 });
 
+const toiletTables = D.toilet_bowl || [];
+if (toiletTables.length) {
+  const panel = document.createElement('section');
+  panel.id = 'toilet-bowl-standings';
+  panel.setAttribute('aria-label', 'Tablas del Toilet Bowl');
+  panel.innerHTML = toiletTables.map(t => {
+    const previous = t.desde < t.semana;
+    const rows = t.filas.map(x => `<tr class="${x.es_propio ? 'mine-row' : ''}"><td>${num(x.posicion)}</td><td>${esc(x.equipo)}${x.es_propio ? ' · Tú' : ''}</td><td>${num(x.posicion_semana)}</td><td>${num(x.puntos_semana)}</td>${previous ? `<td>${num(x.base)}</td>` : ''}<td>${num(x.puntos)}</td></tr>`).join('');
+    return `<article class="standings" data-toilet-league="${esc(t.codigo)}"><h3>Toilet Bowl · ${esc(t.codigo)}</h3><p class="rule-note">Semanas ${num(t.desde)}–${num(t.hasta)} · ${t.filas.length} equipos · provisional tras Chargers–49ers FINAL. ${esc(t.nota)}</p><div class="table-scroll"><table class="opening-s10-table"><thead><tr><th>Puesto acumulado</th><th>Equipo</th><th>Puesto S${num(t.semana)}</th><th>Puntos S${num(t.semana)}</th>${previous ? `<th>Base S${num(t.desde)}</th>` : ''}<th>Puntos Toilet Bowl</th></tr></thead><tbody>${rows}</tbody></table></div></article>`;
+  }).join('');
+  document.querySelector('#standings-list').prepend(panel);
+}
+
 // Final S9 summary is separate from S10 pregame points and historical replay cuts.
 if(D.resumen_cierre_semana9?.cerrada&&!D.resumen_cierre_semana10?.cerrada){
  const closed=D.resumen_cierre_semana9;
