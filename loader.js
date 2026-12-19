@@ -120,7 +120,9 @@ function focusLinkedSection(){
   const event=params.get('evento');
   const cut=params.get('corte');
   const section=document.getElementById(location.hash.slice(1));
-  if(section?.closest('main')&&!['cronologia','fantasy'].includes(section.id)){
+  const archived=document.getElementById('ficha-archivada');
+  if(section?.closest('main')&&(!['cronologia','fantasy'].includes(section.id)||
+    (section.id==='cronologia'&&!archived.hidden))){
     section.scrollIntoView({block:'start'});
     return;
   }
@@ -179,10 +181,23 @@ function show(plain,key){
     }
   }
   window.renderSportCenter(escapePayload(snapshot));
+  const archived = document.getElementById('ficha-archivada');
+  const archivedContent = document.getElementById('contenido-ficha-archivada');
+  archived.hidden = true;
+  archivedContent.replaceChildren();
   if (eventId && cutId && Object.hasOwn(snapshot.futbol_cerrados_vista || {}, eventId)) {
     const closed = snapshot.futbol_cerrados_vista[eventId];
     const saved = cutId === 'FINAL' ? closed : Object.hasOwn(closed.cortes_futbol_guardados || {}, cutId) ? closed.cortes_futbol_guardados[cutId] : null;
-    if (saved) window.renderSportCenterLinkedFootball(escapePayload({...closed, corte:saved.corte, apuestas:saved.apuestas}));
+    if (saved) {
+      const card = {...closed, corte:saved.corte, apuestas:saved.apuestas,
+        cortes_futbol_guardados:closed.cortes_futbol_guardados || {},
+        fantasy_propios:closed.fantasy_propios || [], fantasy_rivales:closed.fantasy_rivales || []};
+      window.renderSportCenterHistory(archivedContent,escapePayload({eventos_revisados_archivo:[card]}));
+      archived.hidden = false;
+      if (!location.hash || location.hash === '#cronologia') {
+        window.history.replaceState(window.history.state,'','#ficha-archivada');
+      }
+    }
   }
   if (location.hash === '#cronologia' && eventId && cutId === 'FINAL') {
     const closedNfl = (snapshot.fantasy_cortes || []).find(
