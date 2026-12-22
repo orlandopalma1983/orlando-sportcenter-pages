@@ -167,6 +167,7 @@ function show(plain,key){
   const eventId = request.get('evento');
   const cutId = request.get('corte');
   for (const entry of snapshot.cronologia || []) {
+    if (Array.isArray(entry.largo_plazo) && entry.largo_plazo.length === 0) delete entry.largo_plazo;
     if (entry.id !== eventId || !cutId || !Object.hasOwn(entry.cortes_futbol_guardados || {}, cutId)) continue;
     const savedCut = entry.cortes_futbol_guardados[cutId];
     entry.corte = savedCut.corte;
