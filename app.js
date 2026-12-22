@@ -192,6 +192,13 @@ if (toiletTables.length) {
   panel.id = 'toilet-bowl-standings';
   panel.setAttribute('aria-label', 'Tablas del Toilet Bowl');
   panel.innerHTML = toiletTables.map(t => {
+    if (t.codigo === 'SILVER 142' && t.grupo) {
+      const own = t.filas.find(row => row.es_propio);
+      const rank = value => value == null ? '—' : num(value);
+      const sorted = [...t.filas].sort((a,b) => (a.posicion ?? Infinity) - (b.posicion ?? Infinity) || a.equipo.localeCompare(b.equipo));
+      const rows = sorted.map(row => `<tr class="${row.es_propio ? 'mine-row' : ''}"><td>${rank(row.posicion)}</td><td>${esc(row.equipo)}</td><td>${rank(row.posicion_semana)}</td><td>${num(row.puntos_semana)}</td><td>${num(row.base)}</td><td>${num(row.puntos)}</td></tr>`).join('');
+      return `<article class="standings" data-toilet-league="${esc(t.codigo)}"><h3>Toilet Bowl · ${esc(t.codigo)} · ${esc(t.grupo)}</h3><p><strong>Team Orlando · ${rank(own?.posicion)}.º de ${num(t.total_equipos)} · ${num(own?.puntos)} puntos</strong></p><p class="rule-note">Semanas ${num(t.desde)}–${num(t.hasta)} · ${num(t.hasta-t.semana)} por jugar. ${esc(t.nota)}</p><div class="table-scroll"><table class="opening-s10-table"><thead><tr><th>Puesto global</th><th>Equipo</th><th>Puesto S${num(t.semana)}</th><th>Puntos S${num(t.semana)}</th><th>Base anterior</th><th>Acumulado</th></tr></thead><tbody>${rows}</tbody></table></div></article>`;
+    }
     const previous = t.desde < t.semana;
     const rows = t.filas.map(x => `<tr class="${x.es_propio ? 'mine-row' : ''}"><td>${num(x.posicion)}</td><td>${esc(x.equipo)}${x.es_propio ? ' · Tú' : ''}</td><td>${num(x.posicion_semana)}</td><td>${num(x.puntos_semana)}</td>${previous ? `<td>${num(x.base)}</td>` : ''}<td>${num(x.puntos)}</td></tr>`).join('');
     return `<article class="standings" data-toilet-league="${esc(t.codigo)}"><h3>Toilet Bowl · ${esc(t.codigo)}</h3><p class="rule-note">Semanas ${num(t.desde)}–${num(t.hasta)} · ${t.filas.length} equipos · provisional tras Chargers–49ers FINAL. ${esc(t.nota)}</p><div class="table-scroll"><table class="opening-s10-table"><thead><tr><th>Puesto acumulado</th><th>Equipo</th><th>Puesto S${num(t.semana)}</th><th>Puntos S${num(t.semana)}</th>${previous ? `<th>Base S${num(t.desde)}</th>` : ''}<th>Puntos Toilet Bowl</th></tr></thead><tbody>${rows}</tbody></table></div></article>`;
