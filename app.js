@@ -68,6 +68,7 @@ if(D.resumen.bono_gratis_disponible_centavos!=null)metrics.push(['Apuestas grati
 if((saldoBetanoInformado||saldoBetanoReferenciaPendiente)&&!saldoCuponesPendiente)metrics.push(
  ['Libro pendiente de conciliar',money(saldoBetanoReferenciaPendiente?D.resumen.saldo_betano_libro_calculado_centavos:D.resumen.saldo_betano_disponible_centavos),'Movimientos registrados · conciliación pendiente'],
  [conciliacionActual?.auditoria_sin_ajuste?'Diferencia total frente al libro':conciliacionActual?'Diferencia histórica del libro':'Diferencia pendiente',money(D.resumen.saldo_betano_diferencia_centavos),conciliacionActual?.auditoria_sin_ajuste?'Incluye diferencias históricas del libro; no sustituye la diferencia de este corte':conciliacionActual?'Anterior al corte del 8 de noviembre · separada de la diferencia actual':'Saldo informado menos saldo calculado · causa por verificar']);
+if(D.resumen.plataforma_vigente==='Polla'){metrics.length=4;metrics[0]=['Saldo disponible Polla',money(D.resumen.saldo_polla_centavos),'Confirmado por Orlando'];}
 document.querySelector('#summary-cards').innerHTML=metrics.map(([a,b,c])=>`<article class="metric"><div class="label">${a}</div><div class="value">${b}</div><div class="sub">${c}</div></article>`).join('');
 document.querySelector('#resumen .notice').innerHTML=saldoBetanoValido
  ?`<strong>Cálculo Betano:</strong> ${money(D.resumen.saldo_betano_base_centavos)} de saldo base + ${money(D.resumen.saldo_betano_depositos_centavos)} depositados − ${money(D.resumen.saldo_betano_retiros_centavos||0)} retirados − ${money(D.resumen.saldo_betano_debitos_centavos)} apostados + ${money(D.resumen.saldo_betano_abonos_centavos)} de cupones ganados confirmados ${D.resumen.saldo_betano_ajustes_centavos>=0?'+':'−'} ${money(Math.abs(D.resumen.saldo_betano_ajustes_centavos||0))} de ajustes confirmados = <strong>${money(D.resumen.saldo_betano_disponible_centavos)} disponibles</strong>.`
@@ -76,6 +77,7 @@ document.querySelector('#resumen .notice').innerHTML=saldoBetanoValido
 if(saldoBetanoConfirmado) document.querySelector('#resumen .notice').textContent=D.resumen.saldo_betano_estado;
 else if(D.resumen.saldo_betano_estado) document.querySelector('#resumen .notice').textContent=D.resumen.saldo_betano_estado;
 
+if(D.resumen.plataforma_vigente==='Polla')document.querySelector('#resumen .notice').textContent='Polla · Los importes de N828 son estimados. Los totales suman los cupones activos, incluidos mercados opuestos.';
 const DS=D.estadisticas_doctor,totalDoctor=DS.total;
 const signedMoney=c=>c>0?`+${money(c)}`:c<0?`-${money(-c)}`:money(0);
 document.querySelector('#doctor-count').textContent=decodeText(`${totalDoctor.cupones} apuestas`);
@@ -217,7 +219,7 @@ const playerCut=p=>p.corte?`<span class="player-cut"><b>${num(p.corte.puntos_ppr
 const matchCutTotals=cut=>{
   const t=cut.totales_corte;
   if(!t)return '';
-  return `<p><strong>Saldo Betano calculado ${t.saldo_betano_modo==='VIGENTE'?'vigente':'al corte'} · ${money(t.saldo_betano_centavos)}</strong><br>${t.cupones_activos} cupones activos · Apuesta activa ${money(t.apuesta_activa_centavos)} · Cobro potencial ${money(t.cobro_potencial_centavos)} · Ganancia neta potencial ${money(t.ganancia_neta_centavos)}</p>`;
+  return `<p><strong>${t.plataforma==='Polla'?'Saldo disponible Polla · '+money(t.saldo_polla_centavos):'Saldo Betano calculado al corte · '+money(t.saldo_betano_centavos)}</strong><br>${t.cupones_activos} cupones activos · Apuesta activa ${money(t.apuesta_activa_centavos)} · Cobro potencial ${money(t.cobro_potencial_centavos)} · Ganancia neta potencial ${money(t.ganancia_neta_centavos)}</p>`;
 };
 const historicalRank=league=>{
   const rank=league.puesto_por_puntos;
