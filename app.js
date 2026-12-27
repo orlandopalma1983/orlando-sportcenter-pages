@@ -221,7 +221,7 @@ const playerCut=p=>p.corte?`<span class="player-cut"><b>${num(p.corte.puntos_ppr
 const matchCutTotals=cut=>{
   const t=cut.totales_corte;
   if(!t)return '';
-  return `<p><strong>${t.saldo_consolidado_centavos!=null?'Saldo · '+money(t.saldo_consolidado_centavos)+' (Kalshi + Betano + Polla)':t.plataforma==='Polla'?'Saldo disponible Polla · '+money(t.saldo_polla_centavos):'Saldo Betano calculado al corte · '+money(t.saldo_betano_centavos)}</strong><br>${t.cupones_activos} cupones activos · Apuesta activa ${money(t.apuesta_activa_centavos)} · Cobro potencial ${money(t.cobro_potencial_centavos)} · Ganancia neta potencial ${money(t.ganancia_neta_centavos)}</p>`;
+  return (cut.survivor_avance?'<p class="notice"><strong>'+esc(cut.survivor_avance)+'</strong></p>':'') + `<p><strong>${t.saldo_consolidado_centavos!=null?'Saldo · '+money(t.saldo_consolidado_centavos)+' (Kalshi + Betano + Polla)':t.plataforma==='Polla'?'Saldo disponible Polla · '+money(t.saldo_polla_centavos):'Saldo Betano calculado al corte · '+money(t.saldo_betano_centavos)}</strong><br>${t.cupones_activos} cupones activos · Apuesta activa ${money(t.apuesta_activa_centavos)} · Cobro potencial ${money(t.cobro_potencial_centavos)} · Ganancia neta potencial ${money(t.ganancia_neta_centavos)}</p>`;
 };
 const historicalRank=league=>{
   const rank=league.puesto_por_puntos;
