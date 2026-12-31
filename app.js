@@ -212,7 +212,7 @@ if (toiletTables.length) {
     }
     const previous = t.desde < t.semana;
     const rows = t.filas.map(x => `<tr class="${x.es_propio ? 'mine-row' : ''}"><td>${num(x.posicion)}</td><td>${esc(x.equipo)}${x.es_propio ? ' · Tú' : ''}</td><td>${num(x.posicion_semana)}</td><td>${num(x.puntos_semana)}</td>${previous ? `<td>${num(x.base)}</td>` : ''}<td>${num(x.puntos)}</td></tr>`).join('');
-    return `<article class="standings" data-toilet-league="${esc(t.codigo)}"><h3>Toilet Bowl · ${esc(t.codigo)}</h3><p class="rule-note">Semanas ${num(t.desde)}–${num(t.hasta)} · ${t.filas.length} equipos · provisional · ${esc(t.corte||D.meta.corte_label)}. ${esc(t.nota)}</p><div class="table-scroll"><table class="opening-s10-table"><thead><tr><th>Puesto acumulado</th><th>Equipo</th><th>Puesto S${num(t.semana)}</th><th>Puntos S${num(t.semana)}</th>${previous ? `<th>Base S${num(t.desde)}</th>` : ''}<th>Puntos Toilet Bowl</th></tr></thead><tbody>${rows}</tbody></table></div></article>`;
+    return `<article class="standings" data-toilet-league="${esc(t.codigo)}"><h3>Toilet Bowl · ${esc(t.codigo)}</h3><p class="rule-note">Semanas ${num(t.desde)}–${num(t.hasta)} · ${t.filas.length} equipos · provisional · ${esc(t.corte||D.meta.corte_label)}. ${esc(t.nota)}</p><div class="table-scroll"><table class="opening-s10-table"><thead><tr><th>Puesto acumulado</th><th>Equipo</th><th>Puesto S${num(t.semana)}</th><th>Puntos S${num(t.semana)}</th>${previous ? `<th>Base anterior</th>` : ''}<th>Puntos Toilet Bowl</th></tr></thead><tbody>${rows}</tbody></table></div></article>`;
   }).join('');
   document.querySelector('#standings-list').prepend(panel);
 }
