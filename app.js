@@ -326,9 +326,9 @@ const timelineFantasySummary=c=>{
     return teams.flatMap(team=>[...players.values()].filter(({player})=>player.equipo_nfl===team).map(record=>{
       const p=record.player;
       const identity=[p.posicion,team,p.dorsal!=null?'#'+p.dorsal:null].filter(Boolean).map(esc).join(' ');
-      const leagues=[...record.leagues].map(esc).join(', ');
+      const leagueLabel=[...record.leagues].map(esc).join(', ');
       const exclusive=side==='rival'&&!(leagues||[]).some(l=>l.propio?.jugadores?.some(x=>x.equipo_nfl===team&&x.nombre===p.nombre));
-      return `<li>${summaryTeamDot[team]||'⚪'}${exclusive?'⚫':''} <b>${esc(p.nombre)}</b> · ${identity}: ${values(record.actual,'—')} (${values(record.projected,'pendiente')})${leagues?' ('+leagues+')':''}</li>`;
+      return `<li>${summaryTeamDot[team]||'⚪'}${exclusive?'⚫':''} <b>${esc(p.nombre)}</b> · ${identity}: ${values(record.actual,'—')} (${values(record.projected,'pendiente')})${leagueLabel?' ('+leagueLabel+')':''}</li>`;
     })).join('');
   };
   const side=(title,rows)=>`<section><h5>${title}</h5>${rows?'<ul class="timeline-players">'+rows+'</ul>':'<p class="timeline-empty">Sin titulares en este partido.</p>'}</section>`;
